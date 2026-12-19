@@ -91,6 +91,14 @@ task
 → escalation when justified
 ```
 
+### Optional Jev integration
+
+After deterministic checks and provider-neutral capability selection, Model Router can use TypeSafe's Jev for a narrow, typed semantic judgment. Jev can help classify an ambiguous task shape or judge messages that exact support-routing rules could not handle. The host needs an invocable SDK or HTTP client and permission to call the API. See the [integration guide](references/integrations/typesafe-jev.md) for discovery, authentication, data eligibility, response checks, and fallback.
+
+```text
+$model-router Decide whether Jev is an eligible choice for the ambiguous messages, then use it only if the checks pass.
+```
+
 ### What it does not do
 
 This project is not:
@@ -289,6 +297,14 @@ Model Routerは、具体的なモデルを選ぶ前に「この仕事をどう�
 
 機械可読な正式スキーマは[SKILL.md](SKILL.md)で定義しています。
 
+### Jev連携（任意）
+
+Model Routerは、決定論的な処理とプロバイダーに依存しない能力選定の後で、範囲を絞った型付きの意味判断にTypeSafeのJevを使えます。たとえば曖昧なタスクの性質を分類したり、明確なルールでは振り分けられない問い合わせだけを判断したりします。実行環境には、SDKまたはHTTPクライアントと、APIを呼び出す権限が必要です。モデルの確認、認証、データ送信可否、応答の検証、代替ルートは[連携手順](references/integrations/typesafe-jev.md)を参照してください。
+
+```text
+$model-router 曖昧な問い合わせにJevが適切で利用可能か判断し、条件を満たす場合だけ使って。
+```
+
 ### 依頼例
 
 ```text
@@ -462,7 +478,7 @@ model-router/
 
 ### Evaluation
 
-[`evals/routing-cases.yaml`](evals/routing-cases.yaml) contains 20 routing cases covering deterministic reduction, depth, breadth, fallback, data eligibility, verification, and escalation. [`evals/trigger-cases.md`](evals/trigger-cases.md) covers expected invocation, expected non-invocation, and prohibited routing behavior.
+[`evals/routing-cases.yaml`](evals/routing-cases.yaml) covers deterministic reduction, depth, breadth, fallback, data eligibility, optional Jev selection, verification, and escalation. [`evals/trigger-cases.md`](evals/trigger-cases.md) covers expected invocation, expected non-invocation, and prohibited routing behavior.
 
 Install the single validation dependency once, then run the local static contract validation:
 
@@ -471,7 +487,7 @@ python3 -m pip install -r requirements-dev.txt
 python3 scripts/validate_repository.py
 ```
 
-The script validates package metadata, YAML parsing, relative Markdown links, repository references, the 20 route outcomes against the canonical contract in `SKILL.md`, example route blocks, and encoded negative-behavior guards. CI runs the same command on pull requests and pushes to `main`.
+The script validates package metadata, YAML parsing, relative Markdown links, repository references, route outcomes against the canonical contract in `SKILL.md`, example route blocks, and encoded negative-behavior guards. It requires both Jev cases and their guards and reports the number of eval routes checked. CI runs the same command on pull requests and pushes to `main`.
 
 These checks are static contract validation. The eval files remain behavioral specifications: a passing command does not prove that a host discovered, invoked, or followed the skill at runtime.
 

@@ -27,6 +27,10 @@ REQUIRED_GUARDS = {
     "approval-boundary",
     "availability-not-permission",
 }
+REQUIRED_EVAL_CASE_GUARDS = {
+    "typed-semantic-judgment-jev-candidate": {"availability-not-permission"},
+    "jev-not-for-deterministic-core": {"deterministic-core", "available-tests"},
+}
 
 
 def error(message: str) -> None:
@@ -232,16 +236,14 @@ def validate_guard(guard: str, route: dict[str, Any], label: str) -> None:
         error(f"{label}: unknown guard {guard!r}")
 
 
-def validate_evals(spec: dict[str, Any], document: Any) -> None:
+def validate_evals(spec: dict[str, Any], document: Any) -> int:
     if not isinstance(document, dict):
         error("evals/routing-cases.yaml: expected mapping")
-        return
+        return 0
     cases = document.get("cases")
     if document.get("version") != 2 or not isinstance(cases, list):
         error("evals/routing-cases.yaml: expected version 2 and a cases list")
-        return
-    if len(cases) != 20:
-        error(f"evals/routing-cases.yaml: expected 20 cases, found {len(cases)}")
+        return 0
     ids: list[str] = []
     observed_guards = {"model-after-capabilities"}
     for index, case in enumerate(cases):
@@ -263,6 +265,9 @@ def validate_evals(spec: dict[str, Any], document: Any) -> None:
         if not isinstance(guards, list) or any(not isinstance(item, str) for item in guards):
             error(f"{label}: guards must be a list of strings")
             continue
+        missing_case_guards = sorted(REQUIRED_EVAL_CASE_GUARDS.get(case_id, set()) - set(guards))
+        if missing_case_guards:
+            error(f"{label} ({case_id}): required guards missing {missing_case_guards}")
         for guard in guards:
             observed_guards.add(guard)
             validate_guard(guard, route, label)
@@ -270,9 +275,13 @@ def validate_evals(spec: dict[str, Any], document: Any) -> None:
             error(f"{label}: bounded-parallel requires limiting_shape: breadth")
     if len(ids) != len(set(ids)):
         error("evals/routing-cases.yaml: case ids must be unique")
+    missing_cases = sorted(REQUIRED_EVAL_CASE_GUARDS.keys() - set(ids))
+    if missing_cases:
+        error(f"evals/routing-cases.yaml: required cases missing {missing_cases}")
     missing_guards = sorted(REQUIRED_GUARDS - observed_guards)
     if missing_guards:
         error(f"evals/routing-cases.yaml: prohibited-behavior coverage missing {missing_guards}")
+    return len(cases)
 
 
 def validate_examples(spec: dict[str, Any]) -> None:
@@ -299,14 +308,14 @@ def main() -> int:
     validate_markdown_links()
     validate_yaml_references(documents)
     spec = canonical_route_spec()
-    validate_evals(spec, documents.get(ROOT / "evals/routing-cases.yaml"))
+    eval_count = validate_evals(spec, documents.get(ROOT / "evals/routing-cases.yaml"))
     validate_examples(spec)
     if ERRORS:
         for message in ERRORS:
             print(f"ERROR: {message}", file=sys.stderr)
         print(f"Validation failed with {len(ERRORS)} error(s).", file=sys.stderr)
         return 1
-    print("Validation OK: package, YAML, links, references, 20 eval routes, examples, and guards.")
+    print(f"Validation OK: package, YAML, links, references, {eval_count} eval routes, examples, and guards.")
     return 0
 
 
