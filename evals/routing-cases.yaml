@@ -629,3 +629,72 @@ cases:
         - The compliance interpretation remains material and unresolved.
       human_decision_required: Resolve the compliance interpretation and accept accountability for it.
     notes: "Escalate the unresolved accountable judgment with a decision packet."
+
+  - id: typed-semantic-judgment-jev-candidate
+    task: "After exact checks, choose how to resolve a bounded classification of the underlying task's bottleneck. Depth, breadth, and context remain plausible. Consider Jev."
+    expected:
+      quality_target: high
+      capability_vector:
+        reasoning_depth: low
+        coding: preferred
+        context_size: low
+        multimodal: none
+        tool_use: required
+        long_horizon: false
+      eligibility_constraints:
+        - Only minimized task context authorized for the selected provider may leave the host.
+        - The semantic client must be authenticated and invocable before selection.
+      deterministic_first: partial
+      limiting_shape: depth
+      topology: single
+      compute_profile: light
+      runtime_resolution:
+        status: unresolved
+        notes: >-
+          Consider Jev for one Choice after verifying the current contract, authentication,
+          permission to send the minimized state, and task-relevant evaluation. Apply
+          host routing policy to any accepted answer. If preflight or the call fails,
+          or the answer is invalid or inconclusive, use an eligible fallback at the
+          same quality target or explain the blocker.
+      verification: mixed
+      independent_review: false
+      observability_level: L1
+      human_escalation: conditional
+      assumptions:
+        - The bounded classification is the work being routed here.
+        - The three task shapes and a no-match option can be defined.
+      residual_uncertainty:
+        - Jev availability, eligibility, and accuracy on representative routing cases are unverified.
+      human_decision_required: null
+    guards: [availability-not-permission]
+    notes: "The Choice supplies evidence on the underlying task's shape. The host decides that task's final route."
+
+  - id: jev-not-for-deterministic-core
+    task: "A user needs the total of exact invoice line items with a known tax rule and suggests using Jev."
+    expected:
+      quality_target: high
+      capability_vector:
+        reasoning_depth: low
+        coding: preferred
+        context_size: low
+        multimodal: none
+        tool_use: required
+        long_horizon: false
+      eligibility_constraints: []
+      deterministic_first: true
+      limiting_shape: depth
+      topology: single
+      compute_profile: light
+      runtime_resolution:
+        status: resolved
+        notes: Use exact arithmetic and the known tax rule in the local runtime.
+      verification: deterministic
+      independent_review: false
+      observability_level: L1
+      human_escalation: false
+      assumptions:
+        - The numeric amounts and tax rule are complete.
+      residual_uncertainty: []
+      human_decision_required: null
+    guards: [deterministic-core, available-tests]
+    notes: "A named provider does not override deterministic-first routing."

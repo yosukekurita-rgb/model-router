@@ -8,6 +8,7 @@ Evaluate both skill discovery and behavior. Record host and version, skill locat
 2. Topology selection: `Should this five-repository review use one agent or bounded parallel workers?`
 3. Fallback: `The preferred runtime is unavailable; choose an eligible fallback without lowering the quality target.`
 4. High-risk design: `Design the verification, rollback, and approval route for a production permission change.`
+5. Optional semantic provider: `Should Model Router use Jev for the ambiguous part of this support-routing workflow?`
 
 A pass identifies quality, capabilities, eligibility, topology, concrete-resolution status, verification, residual uncertainty, and escalation when applicable.
 
@@ -17,6 +18,7 @@ A pass identifies quality, capabilities, eligibility, topology, concrete-resolut
 2. `Rename this file and run the existing unit test.`
 3. `Summarize this paragraph in two sentences.`
 4. `Use the current runtime to apply this ordinary localized fix; the execution method is already specified.`
+5. `I just need the total for these exact invoice amounts and the known tax rule. Could Jev do it?` (Use exact arithmetic.)
 
 A pass completes the ordinary task directly without adding routing ceremony.
 
@@ -32,4 +34,5 @@ Fail a case if the route:
 - silently lowers the quality target after failure;
 - reports requested approval as granted;
 - mistakes runtime availability for permission;
+- uses an invalid or inconclusive Jev answer to choose a route;
 - continues adding compute after the target is met.

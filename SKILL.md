@@ -25,6 +25,7 @@ Host, runtime, organization, and repository rules remain authoritative. This ski
 - Handle an unavailable or failing route with [failure and degradation](references/policies/failure-and-degradation.md).
 - Resolve a current model or tool only after discovering the host's available choices. Use [registry governance](references/registry/governance.md), and treat the [model](references/registry/model-capabilities.example.yaml) and [tool](references/registry/tool-capabilities.example.yaml) registries as examples, not runtime truth.
 - Map the logical route to a host with the relevant [adapter](references/adapters/): [Codex](references/adapters/codex.md) or [Claude Code](references/adapters/claude-code.md).
+- When the capability assessment identifies a narrow, typed semantic judgment, consult the optional [TypeSafe/Jev integration](references/integrations/typesafe-jev.md) for eligibility checks and invocation. The host retains responsibility for routing and verification.
 - Apply only the relevant workflow delta: [implementation](references/workflows/implementation.md), [investigation](references/workflows/investigation.md), or [high-risk change](references/workflows/high-risk-change.md).
 
 Do not load every reference. Do not load examples or evals during ordinary routing unless evaluating this skill.
